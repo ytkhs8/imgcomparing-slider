@@ -40,13 +40,16 @@
   --color-surface-file-hover: rgba(255, 255, 255, 0.95);
   --color-surface-overlay-backdrop: rgba(60, 80, 120, 0.10);
   --color-surface-lightbox: rgba(0, 0, 0, 0.85);
-  --color-glass-surface: rgba(248, 253, 255, 0.42);
-  --color-glass-surface-strong: rgba(247, 253, 255, 0.56);
-  --color-glass-surface-hover: rgba(255, 255, 255, 0.64);
+  /* WWDC26-inspired: content remains visible through a thin, water-like glass layer. */
+  --color-glass-surface: rgba(255, 255, 255, 0.18);
+  --color-glass-surface-strong: rgba(255, 255, 255, 0.28);
+  --color-glass-surface-hover: rgba(255, 255, 255, 0.40);
   --color-glass-surface-dark: rgba(8, 47, 88, 0.42);
-  --color-glass-border: rgba(255, 255, 255, 0.76);
-  --color-glass-border-subtle: rgba(73, 139, 194, 0.18);
-  --color-glass-highlight: rgba(255, 255, 255, 0.92);
+  --color-glass-border: rgba(255, 255, 255, 0.60);
+  --color-glass-border-subtle: rgba(49, 73, 102, 0.16);
+  --color-glass-highlight: rgba(255, 255, 255, 0.86);
+  --color-glass-edge: rgba(19, 35, 54, 0.20);
+  --color-glass-specular: rgba(255, 255, 255, 0.78);
   --color-glass-brand: rgba(66, 177, 238, 0.42);
   --color-glass-brand-hover: rgba(34, 143, 220, 0.54);
   --color-glass-danger: rgba(234, 91, 112, 0.36);
@@ -136,11 +139,11 @@
   --shadow-danger: 0 2px 8px rgba(180, 0, 0, 0.07);
   --shadow-material: 0 2px 12px rgba(180, 210, 250, 0.08);
   --shadow-check: 0 0 0 4px var(--color-brand-soft);
-  --shadow-glass-header: 0 8px 24px rgba(44, 96, 147, 0.1), inset 0 1px 0 var(--color-glass-highlight);
-  --shadow-glass-control: 0 5px 16px rgba(45, 104, 159, 0.1), inset 0 1px 0 var(--color-glass-highlight);
-  --shadow-glass-control-hover: 0 9px 22px rgba(40, 104, 168, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.98);
-  --shadow-glass-panel: 0 12px 32px rgba(53, 111, 170, 0.13), inset 0 1px 0 var(--color-glass-highlight);
-  --shadow-glass-handle: 0 7px 18px rgba(22, 111, 193, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --shadow-glass-header: 0 10px 28px rgba(39, 67, 95, 0.12), inset 0 1px 0 var(--color-glass-specular), inset 0 -1px 0 var(--color-glass-edge);
+  --shadow-glass-control: 0 5px 16px rgba(39, 67, 95, 0.10), inset 0 1px 0 var(--color-glass-specular), inset 0 -1px 0 var(--color-glass-edge);
+  --shadow-glass-control-hover: 0 9px 22px rgba(39, 67, 95, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(19, 35, 54, 0.24);
+  --shadow-glass-panel: 0 14px 36px rgba(39, 67, 95, 0.11), inset 0 1px 0 var(--color-glass-specular), inset 0 -1px 0 var(--color-glass-edge);
+  --shadow-glass-handle: 0 7px 18px rgba(22, 111, 193, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(19, 35, 54, 0.22);
 
   --focus-ring-brand: 0 0 0 4px rgba(64, 151, 238, 0.18);
   --focus-ring-dropzone: 0 0 0 3px rgba(110, 150, 215, 0.35);
@@ -152,8 +155,8 @@
   --duration-long: 500ms;
   --ease-standard: ease;
   --ease-glass: cubic-bezier(0.22, 0.8, 0.24, 1);
-  --glass-filter: blur(20px) saturate(150%);
-  --glass-filter-soft: blur(12px) saturate(135%);
+  --glass-filter: blur(9px) saturate(128%);
+  --glass-filter-soft: blur(5px) saturate(118%);
 
   --before-label: "Before";
   --after-label: "After";
@@ -185,6 +188,7 @@ body::after {
 }
 
 body > main,
+body > .affiliate-footer,
 body > footer {
   position: relative;
   z-index: 1;
@@ -1925,6 +1929,164 @@ body.menu-open .lang-dropdown{
   line-height: 1.6;
 }
 
+/* ========== アフィリエイト広告枠（afb審査前の受け皿） ========== */
+.affiliate-slot {
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-glass);
+  background: linear-gradient(135deg, var(--color-glass-surface-strong), var(--color-glass-surface));
+  box-shadow: var(--shadow-glass-control);
+  color: var(--color-text-body);
+  -webkit-backdrop-filter: var(--glass-filter-soft);
+  backdrop-filter: var(--glass-filter-soft);
+  transition:
+    opacity var(--duration-slow) var(--ease-glass),
+    transform var(--duration-slow) var(--ease-glass),
+    box-shadow var(--duration-standard) var(--ease-standard);
+}
+
+.affiliate-slot[hidden] {
+  display: none !important;
+}
+
+/* JavaScriptが利用できない場合もフッター枠は見えるようにします。 */
+.affiliate-enhanced .affiliate-slot {
+  opacity: 0;
+  transform: translateY(12px) scale(0.985);
+}
+
+.affiliate-enhanced .affiliate-slot.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.affiliate-label {
+  margin: 0;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--color-glass-border-subtle);
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.affiliate-placeholder {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.affiliate-placeholder-mark {
+  display: inline-grid;
+  width: 34px;
+  height: 26px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--color-text-blue);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.affiliate-slot[data-affiliate-state='placeholder'] {
+  pointer-events: none;
+}
+
+.affiliate-footer {
+  width: min(850px, calc(100% - 48px));
+  min-height: 112px;
+  margin: 12px auto 0;
+}
+
+body.wide-page .affiliate-footer {
+  width: min(1100px, calc(100% - 48px));
+}
+
+.affiliate-footer .affiliate-placeholder {
+  min-height: 70px;
+}
+
+.affiliate-sidebar {
+  position: fixed;
+  z-index: 2;
+  top: calc(var(--header-h) + 32px);
+  display: flex;
+  width: clamp(84px, calc((100vw - 980px) / 2), 180px);
+  min-height: 240px;
+  height: min(520px, calc(100dvh - var(--header-h) - 64px));
+  flex-direction: column;
+}
+
+.affiliate-sidebar-left {
+  left: 12px;
+}
+
+.affiliate-sidebar-right {
+  right: 12px;
+}
+
+.affiliate-sidebar .affiliate-label {
+  padding-inline: 8px;
+  text-align: center;
+}
+
+.affiliate-sidebar .affiliate-placeholder {
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 12px 8px;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * PCで左右枠を表示する際は、幅広ページも本文と広告が重ならない幅に調整します。
+ * 1700px以上では元の1100px幅へ自然に戻ります。
+ */
+@media (min-width: 1280px) and (max-width: 1499px) {
+  body.affiliate-sides-visible.wide-page main {
+    width: min(900px, calc(100vw - 370px));
+    max-width: min(900px, calc(100vw - 370px));
+  }
+
+  body.affiliate-sides-visible.wide-page .affiliate-footer {
+    width: min(900px, calc(100vw - 370px));
+  }
+}
+
+@media (min-width: 1500px) and (max-width: 1699px) {
+  body.affiliate-sides-visible.wide-page main,
+  body.affiliate-sides-visible.wide-page .affiliate-footer {
+    width: 1000px;
+    max-width: 1000px;
+  }
+}
+
+@media (max-width: 600px) {
+  .affiliate-footer,
+  body.wide-page .affiliate-footer {
+    width: calc(100% - 16px);
+  }
+
+  .affiliate-footer .affiliate-placeholder {
+    min-height: 64px;
+    padding: 14px 10px;
+  }
+}
+
 
 
 #materials .acc-toggle {
@@ -2313,7 +2475,8 @@ body.menu-open .lang-dropdown{
   #reset-btn,
   #contact-form button[type='submit'],
   .img-overlay,
-  .slider-handle {
+  .slider-handle,
+  .affiliate-slot {
     transition: none;
   }
 }
@@ -2581,16 +2744,20 @@ html[data-theme='dark'] {
   --color-surface-lightbox: rgba(2, 7, 16, 0.84);
   --color-surface-lightbox-media: #05090f;
   --color-surface-lightbox-control: rgba(30, 50, 76, 0.7);
-  --color-glass-surface: rgba(23, 43, 68, 0.5);
-  --color-glass-surface-strong: rgba(20, 39, 63, 0.66);
-  --color-glass-surface-hover: rgba(57, 87, 121, 0.58);
-  --color-glass-border: rgba(194, 226, 255, 0.28);
-  --color-glass-border-subtle: rgba(124, 187, 238, 0.28);
-  --color-glass-highlight: rgba(232, 247, 255, 0.3);
+  --color-glass-surface: rgba(18, 28, 42, 0.3);
+  --color-glass-surface-strong: rgba(18, 28, 42, 0.42);
+  --color-glass-surface-hover: rgba(56, 78, 102, 0.52);
+  --color-glass-border: rgba(232, 245, 255, 0.38);
+  --color-glass-border-subtle: rgba(148, 197, 234, 0.28);
+  --color-glass-highlight: rgba(232, 247, 255, 0.72);
+  --color-glass-edge: rgba(0, 7, 18, 0.38);
+  --color-glass-specular: rgba(245, 252, 255, 0.56);
   --color-glass-brand: rgba(69, 180, 244, 0.42);
   --color-glass-brand-hover: rgba(88, 195, 255, 0.54);
   --color-glass-danger: rgba(246, 106, 132, 0.44);
   --color-glass-danger-hover: rgba(255, 129, 151, 0.56);
+  --color-glass-action-text: #dff4ff;
+  --color-glass-danger-text: #ffdce2;
   --color-text: #edf7ff;
   --color-text-strong: #f2f8ff;
   --color-text-body: #d4e3f3;
@@ -2631,10 +2798,10 @@ html[data-theme='dark'] {
   --color-line-dropzone-focus: rgba(174, 229, 255, 1);
   --color-line-lightbox: rgba(214, 238, 255, 0.42);
   --color-brand-focus-border: rgba(136, 215, 255, 0.88);
-  --shadow-glass-header: 0 10px 28px rgba(0, 5, 16, 0.4), inset 0 1px 0 var(--color-glass-highlight);
-  --shadow-glass-control: 0 8px 20px rgba(0, 5, 16, 0.28), inset 0 1px 0 var(--color-glass-highlight);
-  --shadow-glass-control-hover: 0 12px 28px rgba(0, 5, 16, 0.4), inset 0 1px 0 rgba(236, 249, 255, 0.44);
-  --shadow-glass-panel: 0 16px 38px rgba(0, 5, 16, 0.34), inset 0 1px 0 var(--color-glass-highlight);
+  --shadow-glass-header: 0 10px 28px rgba(0, 5, 16, 0.24), inset 0 1px 0 var(--color-glass-specular), inset 0 -1px 0 var(--color-glass-edge);
+  --shadow-glass-control: 0 5px 16px rgba(0, 5, 16, 0.18), inset 0 1px 0 var(--color-glass-specular), inset 0 -1px 0 var(--color-glass-edge);
+  --shadow-glass-control-hover: 0 10px 24px rgba(0, 5, 16, 0.28), inset 0 1px 0 var(--color-glass-specular), inset 0 -1px 0 var(--color-glass-edge);
+  --shadow-glass-panel: 0 14px 34px rgba(0, 5, 16, 0.24), inset 0 1px 0 var(--color-glass-specular), inset 0 -1px 0 var(--color-glass-edge);
   --focus-ring-brand: 0 0 0 4px rgba(123, 211, 255, 0.26);
 }
 
@@ -2769,5 +2936,298 @@ html[data-theme='dark'] .lightbox-btn {
   .theme-toggle,
   .theme-icon {
     transition: none;
+  }
+}
+
+/* ==================================================
+ * WWDC26-inspired Liquid Glass fidelity pass
+ *
+ * Liquid Glass is reserved for navigation and controls. Content cards use a
+ * calmer material so the images and text remain the visual focus.
+ * ================================================== */
+:root {
+  --color-content-material: rgba(255, 255, 255, 0.56);
+  --color-content-material-strong: rgba(255, 255, 255, 0.68);
+  --color-content-inset: rgba(255, 255, 255, 0.62);
+}
+
+html[data-theme='dark'] {
+  --color-content-material: rgba(13, 26, 43, 0.56);
+  --color-content-material-strong: rgba(18, 34, 54, 0.7);
+  --color-content-inset: rgba(238, 249, 255, 0.18);
+}
+
+body {
+  background:
+    radial-gradient(48rem 34rem at 8% 6%, rgba(146, 226, 255, 0.5), transparent 62%),
+    radial-gradient(42rem 32rem at 94% 8%, rgba(215, 194, 255, 0.42), transparent 64%),
+    radial-gradient(44rem 34rem at 50% 100%, rgba(194, 236, 255, 0.34), transparent 70%),
+    linear-gradient(145deg, #e8f8ff 0%, #f7fbff 48%, #f3efff 100%);
+}
+
+html[data-theme='dark'] body {
+  background:
+    radial-gradient(48rem 34rem at 8% 6%, rgba(20, 104, 162, 0.42), transparent 62%),
+    radial-gradient(42rem 32rem at 94% 8%, rgba(91, 67, 163, 0.34), transparent 64%),
+    radial-gradient(44rem 34rem at 50% 100%, rgba(31, 120, 151, 0.2), transparent 70%),
+    linear-gradient(145deg, #081221 0%, #101d31 48%, #161830 100%);
+}
+
+.header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.09) 54%, rgba(255, 255, 255, 0.16));
+  border-bottom-color: var(--color-glass-edge);
+  box-shadow: var(--shadow-glass-header);
+}
+
+html[data-theme='dark'] .header {
+  background: linear-gradient(180deg, rgba(104, 143, 183, 0.22), rgba(14, 28, 47, 0.28) 54%, rgba(94, 117, 166, 0.18));
+}
+
+.header::before {
+  position: absolute;
+  inset: 1px 8% auto;
+  height: 1px;
+  background: var(--color-glass-specular);
+  content: '';
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.header::after {
+  background: linear-gradient(180deg, var(--color-glass-specular), transparent 42%);
+  border-bottom-color: var(--color-glass-edge);
+  opacity: 0.42;
+}
+
+.lang-menu-btn,
+.theme-toggle,
+.hamburger,
+.side-menu-close,
+.lang-menu,
+#theme-menu,
+.side-menu,
+.affiliate-slot {
+  background: linear-gradient(145deg, var(--color-glass-surface-strong), var(--color-glass-surface));
+  border-color: var(--color-glass-border);
+  box-shadow: var(--shadow-glass-control);
+  -webkit-backdrop-filter: var(--glass-filter-soft);
+  backdrop-filter: var(--glass-filter-soft);
+}
+
+.lang-menu-btn:hover,
+.theme-toggle:hover,
+.hamburger:hover,
+.side-menu-close:hover,
+.affiliate-slot:hover {
+  background: linear-gradient(145deg, var(--color-glass-surface-hover), var(--color-glass-surface-strong));
+  box-shadow: var(--shadow-glass-control-hover);
+}
+
+.lang-item[aria-disabled='true'],
+#theme-menu .theme-item.is-current-theme {
+  background: linear-gradient(105deg, rgba(111, 205, 255, 0.3), rgba(255, 255, 255, 0.12));
+  border: 1px solid var(--color-glass-border-subtle);
+  color: var(--color-text-strong);
+  box-shadow: inset 0 1px 0 var(--color-glass-specular);
+}
+
+.side-menu {
+  border-left-color: var(--color-glass-border);
+  box-shadow: var(--shadow-glass-panel);
+}
+
+.side-menu::before {
+  position: absolute;
+  inset: 1px 1px auto;
+  height: 28%;
+  background: linear-gradient(180deg, var(--color-glass-specular), transparent 72%);
+  border-radius: inherit;
+  content: '';
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.side-menu a:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.overlay {
+  background: color-mix(in srgb, var(--color-surface-overlay-backdrop) 72%, transparent);
+  -webkit-backdrop-filter: blur(2px) saturate(110%);
+  backdrop-filter: blur(2px) saturate(110%);
+}
+
+main {
+  background: var(--color-content-material);
+  border-color: var(--color-glass-border);
+  box-shadow: 0 14px 34px rgba(39, 67, 95, 0.1), inset 0 1px 0 var(--color-content-inset), inset 0 -1px 0 var(--color-glass-edge);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+main::before {
+  opacity: 0.34;
+}
+
+.materials-guide,
+.info-card,
+.about-card,
+.usecase-section,
+.privacy-card,
+#contact-form,
+#materials .material-set {
+  background: var(--color-content-material-strong);
+  border-color: var(--color-glass-border-subtle);
+  box-shadow: 0 8px 24px rgba(39, 67, 95, 0.08), inset 0 1px 0 var(--color-content-inset), inset 0 -1px 0 var(--color-glass-edge);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.materials-guide::before,
+.info-card::before,
+.about-card::before,
+.usecase-section::before,
+.privacy-card::before {
+  opacity: 0.24;
+}
+
+.wizard-guide,
+.big-upload,
+.face-only-option label,
+.btn-primary,
+.btn-secondary,
+#reset-btn,
+#contact-form button[type='submit'],
+#materials .materials-section > .acc-toggle,
+.form-upload .upload-dropzone,
+.slider-container,
+.slider-handle::before,
+.slider-handle::after {
+  background: linear-gradient(145deg, var(--color-glass-surface-strong), var(--color-glass-surface));
+  border-color: var(--color-glass-border);
+  box-shadow: var(--shadow-glass-control);
+  -webkit-backdrop-filter: var(--glass-filter-soft);
+  backdrop-filter: var(--glass-filter-soft);
+}
+
+.btn-primary,
+#contact-form button[type='submit'] {
+  color: var(--color-glass-action-text);
+  text-shadow: none;
+}
+
+.btn-primary:not(:disabled):hover,
+.btn-secondary:not(:disabled):hover,
+#reset-btn:hover,
+#contact-form button[type='submit']:hover {
+  background: linear-gradient(145deg, var(--color-glass-surface-hover), var(--color-glass-surface-strong));
+}
+
+#reset-btn {
+  color: var(--color-glass-danger-text);
+}
+
+.slider-container {
+  border-color: var(--color-glass-border);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  box-shadow: var(--shadow-glass-panel);
+}
+
+.slider-container::before,
+.slider-container::after {
+  opacity: 0.62;
+}
+
+.compare-slider {
+  border-color: var(--color-glass-border);
+  box-shadow: 0 8px 20px rgba(31, 94, 151, 0.1), inset 0 1px 0 var(--color-glass-specular), inset 0 -1px 0 var(--color-glass-edge);
+}
+
+.slider-handle::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(160, 219, 255, 0.18) 52%, rgba(255, 255, 255, 0.4));
+}
+
+.slider-handle::after {
+  color: var(--color-glass-action-text);
+  text-shadow: none;
+}
+
+.privacy-item,
+.usecase-list li,
+.upload-file-item,
+#contact-form input[type='email'],
+#contact-form input[type='text'],
+#contact-form textarea {
+  background: color-mix(in srgb, var(--color-content-material) 72%, var(--color-surface-media));
+  border-color: var(--color-glass-border-subtle);
+  box-shadow: inset 0 1px 0 var(--color-content-inset);
+}
+
+.site-footer {
+  background: var(--color-content-material);
+  border-color: var(--color-glass-border);
+  box-shadow: inset 0 1px 0 var(--color-glass-specular), inset 0 -1px 0 var(--color-glass-edge);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .header,
+  .lang-menu-btn,
+  .theme-toggle,
+  .hamburger,
+  .side-menu-close,
+  .lang-menu,
+  #theme-menu,
+  .side-menu,
+  .affiliate-slot,
+  .wizard-guide,
+  .big-upload,
+  .face-only-option label,
+  .btn-primary,
+  .btn-secondary,
+  #reset-btn,
+  #contact-form button[type='submit'],
+  #materials .materials-section > .acc-toggle,
+  .form-upload .upload-dropzone,
+  .slider-container,
+  .slider-handle::after {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .header::before,
+  .header::after,
+  .side-menu::before {
+    opacity: 0.18;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .header,
+  .lang-menu-btn,
+  .theme-toggle,
+  .hamburger,
+  .side-menu,
+  .lang-menu,
+  #theme-menu,
+  main,
+  .materials-guide,
+  .info-card,
+  .about-card,
+  .usecase-section,
+  .privacy-card,
+  #contact-form,
+  #materials .material-set,
+  .slider-container,
+  .compare-slider {
+    border-color: currentColor;
+  }
+
+  .lang-item[aria-disabled='true'],
+  #theme-menu .theme-item.is-current-theme {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
   }
 }

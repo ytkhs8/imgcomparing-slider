@@ -1440,6 +1440,8 @@ if (contactForm){
       'menu.info': 'Guide & Notes',
       'menu.about': 'About the Developer',
       'menu.contact': 'Requests & Bug Reports',
+      'affiliate.label': 'PR / Recommended',
+      'affiliate.placeholder': 'Advertising space reserved',
 
       // ホーム
       'home.title': 'Image Compare Slider',
@@ -1599,6 +1601,8 @@ if (contactForm){
       'menu.info': '利用案内・注意事項',
       'menu.about': '開発者・当サイト紹介',
       'menu.contact': '要望・バグ報告',
+      'affiliate.label': 'PR / おすすめ',
+      'affiliate.placeholder': '広告掲載準備中',
 
       // ホーム
       'home.title': '画像比較スライダー',

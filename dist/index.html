@@ -64,8 +64,8 @@
     <link id="apple-touch-icon" rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" sizes="180x180">
     <link id="site-manifest" rel="manifest" href="/favicon/site.webmanifest">
     <meta name="theme-color" content="#eaf6fc">
-  <script type="module" crossorigin src="/assets/index-CCW3gscN.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-BnOF8_aN.css">
+  <script type="module" crossorigin src="/assets/index-D4MfKell.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-MHlfI8vC.css">
 </head>
 
 <body>
@@ -192,6 +192,42 @@
             <li><a href="#" data-page="contact" data-i18n="menu.contact">要望・バグ報告</a></li>
         </ul>
     </nav>
+
+    <!--
+      afb審査完了後に広告コードを受け取るための左右広告枠です。
+      表示条件はaffiliate.jsで制御し、現時点では外部コードを読み込みません。
+    -->
+    <aside
+      class="affiliate-slot affiliate-sidebar affiliate-sidebar-left"
+      data-affiliate-slot
+      data-affiliate-placement="sidebar-left"
+      data-affiliate-state="placeholder"
+      aria-labelledby="affiliate-left-label"
+      aria-hidden="true"
+      hidden
+    >
+      <p id="affiliate-left-label" class="affiliate-label" data-i18n="affiliate.label">PR / おすすめ</p>
+      <div class="affiliate-placeholder" data-affiliate-content>
+        <span class="affiliate-placeholder-mark" aria-hidden="true">AD</span>
+        <span data-i18n="affiliate.placeholder">広告掲載準備中</span>
+      </div>
+    </aside>
+
+    <aside
+      class="affiliate-slot affiliate-sidebar affiliate-sidebar-right"
+      data-affiliate-slot
+      data-affiliate-placement="sidebar-right"
+      data-affiliate-state="placeholder"
+      aria-labelledby="affiliate-right-label"
+      aria-hidden="true"
+      hidden
+    >
+      <p id="affiliate-right-label" class="affiliate-label" data-i18n="affiliate.label">PR / おすすめ</p>
+      <div class="affiliate-placeholder" data-affiliate-content>
+        <span class="affiliate-placeholder-mark" aria-hidden="true">AD</span>
+        <span data-i18n="affiliate.placeholder">広告掲載準備中</span>
+      </div>
+    </aside>
 
     <main>
         <section id="home" class="page active">
@@ -680,6 +716,21 @@
             <div id="contact-success" style="display:none;" data-i18n="contact.success">ご意見ありがとうございます！</div>
         </section>
     </main>
+
+    <!-- 全ページ共通: フッター直上の広告枠 -->
+    <section
+      class="affiliate-slot affiliate-footer"
+      data-affiliate-slot
+      data-affiliate-placement="footer"
+      data-affiliate-state="placeholder"
+      aria-labelledby="affiliate-footer-label"
+    >
+      <p id="affiliate-footer-label" class="affiliate-label" data-i18n="affiliate.label">PR / おすすめ</p>
+      <div class="affiliate-placeholder" data-affiliate-content>
+        <span class="affiliate-placeholder-mark" aria-hidden="true">AD</span>
+        <span data-i18n="affiliate.placeholder">広告掲載準備中</span>
+      </div>
+    </section>
 
     <!-- Footer -->
      <footer class="site-footer">
