@@ -61,13 +61,13 @@ function resolveTheme(themeMode) {
  * @returns {void}
  */
 function applyTheme(themeMode, persist = true) {
-  const mode = THEME_MODES.includes(themeMode) ? themeMode : 'light';
+  const mode = THEME_MODES.includes(themeMode) ? themeMode : 'system';
   const theme = resolveTheme(mode);
   const isDark = theme === 'dark';
   const isEnglish = document.documentElement.lang === 'en';
   const modeLabels = isEnglish
-    ? { light: 'Light mode', dark: 'Dark mode', system: 'System mode' }
-    : { light: 'ライトモード', dark: 'ダークモード', system: 'システムモード' };
+    ? { light: 'Light mode', dark: 'Dark mode', system: 'System' }
+    : { light: 'ライトモード', dark: 'ダークモード', system: 'システム' };
   const currentLabel = mode === 'system'
     ? `${modeLabels.system}（${modeLabels[theme]}）`
     : modeLabels[mode];
@@ -112,7 +112,7 @@ function applyTheme(themeMode, persist = true) {
   }
 }
 
-const initialThemeMode = document.documentElement.dataset.themeMode || 'light';
+const initialThemeMode = document.documentElement.dataset.themeMode || 'system';
 applyTheme(initialThemeMode, false);
 function setThemeDropdownEnabled(enabled) {
   if (themeDropdown) themeDropdown.classList.toggle('is-disabled', !enabled);
@@ -127,7 +127,7 @@ function setThemeDropdownEnabled(enabled) {
   }
 }
 
-function updateThemeMenuUI(currentMode = document.documentElement.dataset.themeMode || 'light') {
+function updateThemeMenuUI(currentMode = document.documentElement.dataset.themeMode || 'system') {
   if (!themeMenu) return;
   const isEnglish = document.documentElement.lang === 'en';
   themeMenu.setAttribute('aria-label', isEnglish ? 'Theme mode' : 'テーマモード');
@@ -1435,7 +1435,7 @@ if (contactForm){
       'language.label': 'LANGUAGE',
       'theme.mode.light': 'Light mode',
       'theme.mode.dark': 'Dark mode',
-      'theme.mode.system': 'Use system setting',
+      'theme.mode.system': 'System',
       'menu.materials': 'Comparison Samples',
       'menu.info': 'Guide & Notes',
       'menu.about': 'About the Developer',
@@ -1596,7 +1596,7 @@ if (contactForm){
       'language.label': '言語',
       'theme.mode.light': 'ライトモード',
       'theme.mode.dark': 'ダークモード',
-      'theme.mode.system': 'システム設定に合わせる',
+      'theme.mode.system': 'システム',
       'menu.materials': '比較用使用素材',
       'menu.info': '利用案内・注意事項',
       'menu.about': '開発者・当サイト紹介',
@@ -1863,7 +1863,7 @@ if (contactForm){
       }
 
       document.documentElement.setAttribute('lang', lang);
-      applyTheme(document.documentElement.dataset.themeMode || 'light', false);
+      applyTheme(document.documentElement.dataset.themeMode || 'system', false);
       try { localStorage.setItem(LANGUAGE_PREFERENCE_KEY, lang); } catch(e){}
       currentLang = lang;
     }

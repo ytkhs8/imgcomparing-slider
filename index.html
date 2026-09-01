@@ -3,14 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <title>Image Compare - 画像比較スライダー</title>
-    <meta name="description" content="画像比較スライダーのページです。" />
+    <meta name="description" content="2枚の画像を重ね、ハンドルを動かしてビフォーアフターを比較できる無料のWebアプリです。顔フォーカス比較にも対応し、スマートフォン・タブレット・PCで利用できます。" />
+    <link rel="canonical" href="https://image-compare-slider.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="画像比較スライダー" />
+    <meta property="og:title" content="画像比較スライダー｜ビフォーアフターを簡単比較" />
+    <meta property="og:description" content="2枚の画像を重ね、ハンドルを動かして変化を見比べられる無料のWebアプリです。" />
+    <meta property="og:url" content="https://image-compare-slider.com/" />
+    <meta property="og:image" content="https://image-compare-slider.com/ogp/image-compare-slider.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="画像比較スライダー｜ビフォーアフターを簡単比較" />
+    <meta name="twitter:description" content="2枚の画像を重ね、ハンドルを動かして変化を見比べられる無料のWebアプリです。" />
+    <meta name="twitter:image" content="https://image-compare-slider.com/ogp/image-compare-slider.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
       try {
         const savedThemeMode = localStorage.getItem('image-compare-slider.theme');
         const themeMode = savedThemeMode === 'light' || savedThemeMode === 'dark' || savedThemeMode === 'system'
           ? savedThemeMode
-          : 'light';
+          : 'system';
         const theme = themeMode === 'system'
           ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
           : themeMode;
@@ -163,7 +174,7 @@
                 <button type="button" class="theme-item" role="menuitemradio" aria-checked="false" data-theme-mode="dark" data-i18n="theme.mode.dark">ダークモード</button>
               </div>
               <div class="py-1">
-                <button type="button" class="theme-item" role="menuitemradio" aria-checked="false" data-theme-mode="system" data-i18n="theme.mode.system">システム設定に合わせる</button>
+                <button type="button" class="theme-item" role="menuitemradio" aria-checked="false" data-theme-mode="system" data-i18n="theme.mode.system">システム</button>
               </div>
             </el-menu>
           </el-dropdown>
