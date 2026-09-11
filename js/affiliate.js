@@ -3,9 +3,9 @@
  * アフィリエイト広告枠コントローラー
  * =====================================================
  *
- * afbの審査完了前は、広告コード・リンク・計測タグを読み込まず、広告枠の
- * 表示条件だけを管理します。審査完了後はdata-affiliate-contentを持つ要素へ
- * 広告クリエイティブを追加してください。
+ * フッター枠が表示領域へ近づいた時に、画面幅に合うafb広告を挿入します。
+ * 768px以上は468×60、それ未満は320×50を使用します。
+ * 左右広告枠は引き続き表示条件だけを管理します。
  *
  * 表示方針:
  * - スマートフォン／小型タブレット: 全ページのフッター直上だけ
@@ -22,8 +22,37 @@ const ACTIVE_PAGE_SELECTOR = '.page.active';
 const TABLET_MEDIA = window.matchMedia('(min-width: 768px) and (max-width: 1279px)');
 const TABLET_SIDE_MEDIA = window.matchMedia('(min-width: 1120px) and (max-width: 1279px)');
 const DESKTOP_MEDIA = window.matchMedia('(min-width: 1280px)');
+const FOOTER_MEDIA = window.matchMedia('(min-width: 768px)');
+
+// afb発行コードはリンク・バナー・計測画像を一組として保持します。
+const FOOTER_AD_HTML = Object.freeze({
+  large: '<a href="https://t.afi-b.com/visit.php?a=616752w-p5365163&p=M990725U" rel="nofollow"><img src="https://www.afi-b.com/upload_image/16752-1793423584-3.jpg" width="468" height="60" style="border:none;" alt="トリンプ公式オンラインショップ" /></a><img src="https://t.afi-b.com/lead/616752w/M990725U/p5365163" width="1" height="1" style="border:none;" />',
+  small: '<a href="https://t.afi-b.com/visit.php?a=616752w-q5365138&p=M990725U" rel="nofollow"><img src="https://www.afi-b.com/upload_image/16752-1789000184-3.jpg" width="320" height="50" style="border:none;" alt="トリンプ公式オンラインショップ" /></a><img src="https://t.afi-b.com/lead/616752w/M990725U/q5365138" width="1" height="1" style="border:none;" />',
+});
 
 let initialized = false;
+
+/**
+ * 表示開始済みのフッターに、必要なサイズの広告だけを挿入します。
+ * 同じサイズなら再挿入せず、SPA遷移や再通知による計測画像の再生成を防ぎます。
+ * @returns {void}
+ */
+function syncFooterAd() {
+  const slot = document.querySelector('[data-affiliate-placement="footer"]');
+  if (!slot || slot.hidden || !slot.classList.contains('is-visible')) return;
+
+  const content = slot.querySelector('[data-affiliate-content]');
+  if (!content) return;
+
+  const variant = FOOTER_MEDIA.matches ? 'large' : 'small';
+  if (content.dataset.footerAdVariant === variant) return;
+
+  // 外部入力は混ぜず、上記の固定コードだけを挿入します。
+  content.innerHTML = FOOTER_AD_HTML[variant];
+  content.dataset.footerAdVariant = variant;
+  content.classList.replace('affiliate-placeholder', 'affiliate-banner');
+  slot.dataset.affiliateState = 'ready';
+}
 
 /**
  * 現在表示中のSPAページIDを返します。
@@ -74,6 +103,7 @@ function syncAffiliateLayout() {
 function observeAffiliateSlots(slots) {
   if (!('IntersectionObserver' in window)) {
     slots.forEach((slot) => slot.classList.add('is-visible'));
+    syncFooterAd();
     return;
   }
 
@@ -81,6 +111,7 @@ function observeAffiliateSlots(slots) {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       entry.target.classList.add('is-visible');
+      if (entry.target.dataset.affiliatePlacement === 'footer') syncFooterAd();
       observer.unobserve(entry.target);
     });
   }, {
@@ -115,6 +146,7 @@ function observePageChanges() {
  * @returns {void}
  */
 function observeViewportChanges() {
+  FOOTER_MEDIA.addEventListener?.('change', syncFooterAd);
   [TABLET_MEDIA, TABLET_SIDE_MEDIA, DESKTOP_MEDIA].forEach((mediaQuery) => {
     mediaQuery.addEventListener?.('change', syncAffiliateLayout);
   });
