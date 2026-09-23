@@ -1,0 +1,106 @@
+/* 操作層だけに軽い透過を使い、コンテンツは不透明な面で守ります。
+ * トップページと案内ページが共有する素材・寸法・状態の定義です。
+ */
+:root {
+  --ui-page: #f3f5f7;
+  --ui-content: #ffffff;
+  --ui-inset: #f5f6f8;
+  --ui-media: #e5e7eb;
+  --ui-text: #202b38;
+  --ui-muted: #536170;
+  --ui-accent: #155da0;
+  --ui-on-accent: #ffffff;
+  --ui-border: #d5dbe2;
+  --ui-glass: rgba(250, 252, 254, 0.88);
+  --ui-control: rgba(255, 255, 255, 0.72);
+  --ui-menu: rgba(252, 253, 255, 0.96);
+  --ui-hover: #edf1f5;
+  --ui-selected: #e4eef9;
+  --ui-selected-border: #94b5d5;
+  --ui-edge: rgba(255, 255, 255, 0.9);
+  --ui-shadow-control: 0 2px 6px rgba(25, 39, 55, 0.06), inset 0 1px 0 var(--ui-edge);
+  --ui-shadow-panel: 0 8px 24px rgba(25, 39, 55, 0.10), inset 0 1px 0 var(--ui-edge);
+  --ui-shadow-content: 0 3px 12px rgba(25, 39, 55, 0.04);
+  --ui-backdrop: blur(10px);
+  --ui-control-size: 48px;
+  --ui-control-radius: 16px;
+  --ui-panel-radius: 22px;
+  --ui-item-radius: 14px;
+  --ui-gap: 10px;
+  --ui-menu-padding: 6px;
+  --ui-item-padding: 14px;
+  --ui-duration: 140ms;
+}
+/* 明示的な選択を優先し、選択のない案内ページではOSの設定に従います。 */
+html[data-theme='dark'] {
+  --ui-page: #14181e;
+  --ui-content: #1d232b;
+  --ui-inset: #242c36;
+  --ui-media: #171b21;
+  --ui-text: #edf1f5;
+  --ui-muted: #b6c0cc;
+  --ui-accent: #a6d1ff;
+  --ui-on-accent: #15283d;
+  --ui-border: #414a56;
+  --ui-glass: rgba(27, 33, 41, 0.92);
+  --ui-control: rgba(40, 47, 57, 0.85);
+  --ui-menu: rgba(31, 38, 47, 0.97);
+  --ui-hover: #303b48;
+  --ui-selected: #293f57;
+  --ui-selected-border: #607f9f;
+  --ui-edge: rgba(255, 255, 255, 0.07);
+  --ui-shadow-control: 0 2px 6px rgba(0, 0, 0, 0.15), inset 0 1px 0 var(--ui-edge);
+  --ui-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--ui-edge);
+  --ui-shadow-content: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ui-page: #14181e;
+    --ui-content: #1d232b;
+    --ui-inset: #242c36;
+    --ui-media: #171b21;
+    --ui-text: #edf1f5;
+    --ui-muted: #b6c0cc;
+    --ui-accent: #a6d1ff;
+    --ui-on-accent: #15283d;
+    --ui-border: #414a56;
+    --ui-glass: rgba(27, 33, 41, 0.92);
+    --ui-control: rgba(40, 47, 57, 0.85);
+    --ui-menu: rgba(31, 38, 47, 0.97);
+    --ui-hover: #303b48;
+    --ui-selected: #293f57;
+    --ui-selected-border: #607f9f;
+    --ui-edge: rgba(255, 255, 255, 0.07);
+    --ui-shadow-control: 0 2px 6px rgba(0, 0, 0, 0.15), inset 0 1px 0 var(--ui-edge);
+    --ui-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--ui-edge);
+    --ui-shadow-content: 0 3px 12px rgba(0, 0, 0, 0.12);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root:not([data-theme]), html[data-theme] {
+    --ui-glass: var(--ui-content);
+    --ui-control: var(--ui-inset);
+    --ui-menu: var(--ui-content);
+    --ui-backdrop: none;
+  }
+}
+@media (prefers-contrast: more) {
+  :root, :root:not([data-theme]), html[data-theme] {
+    --ui-border: var(--ui-text);
+    --ui-selected-border: var(--ui-text);
+    --ui-glass: var(--ui-content);
+    --ui-menu: var(--ui-content);
+    --ui-backdrop: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --ui-duration: 0ms; }
+}
+/* ぼかし非対応の環境でも背景の文字が透けて読みにくくならないようにします。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, :root:not([data-theme]), html[data-theme] {
+    --ui-glass: var(--ui-content);
+    --ui-control: var(--ui-inset);
+    --ui-menu: var(--ui-content);
+  }
+}

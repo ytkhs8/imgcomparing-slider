@@ -161,17 +161,20 @@ function initThemeDropdownClick() {
   const close = () => {
     try { themeMenu.hidePopover(); } catch (_) {}
     themeToggle.setAttribute('aria-expanded', 'false');
-    themeMenu.style.position = '';
-    themeMenu.style.left = '';
-    themeMenu.style.top = '';
-    themeMenu.style.margin = '';
-    themeMenu.style.zIndex = '';
+    // 終了フェード中も最後の表示位置を保ちます。
   };
   const open = () => {
     if (themeToggle.disabled) return;
-    try { themeMenu.showPopover(); } catch (_) {}
-    themeToggle.setAttribute('aria-expanded', 'true');
-    requestAnimationFrame(positionMenu);
+    // 言語メニューを閉じ、同時に開くメニューを一つにします。
+    window.__closeLangMenu?.();
+    try {
+      positionMenu();
+      themeMenu.showPopover();
+      positionMenu();
+      themeToggle.setAttribute('aria-expanded', 'true');
+    } catch (_) {
+      themeToggle.setAttribute('aria-expanded', 'false');
+    }
   };
 
   window.__closeThemeMenu = close;
@@ -194,10 +197,47 @@ function initThemeDropdownClick() {
       if (item.disabled) { close(); return; }
       applyTheme(item.getAttribute('data-theme-mode'));
       close();
+      themeToggle.focus({ preventScroll: true });
     });
   });
   updateThemeMenuUI();
+  initMenuKeyboard(themeToggle, themeMenu, open, close);
   close();
+}
+
+/** 開閉ボタンとメニュー内の矢印キー操作を共通化します。 */
+function initMenuKeyboard(button, menu, open, close) {
+  const items = () => [...menu.querySelectorAll('button:not(:disabled)')]
+    .filter(item => item.getAttribute('aria-disabled') !== 'true');
+  button.addEventListener('keydown', event => {
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    open();
+    const enabled = items();
+    (event.key === 'ArrowDown' ? enabled[0] : enabled.at(-1))?.focus();
+  });
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      button.focus();
+      return;
+    }
+    if (event.key === 'Tab') {
+      close();
+      button.focus({ preventScroll: true });
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const enabled = items();
+    if (!enabled.length) return;
+    const current = enabled.indexOf(document.activeElement);
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? enabled.length - 1
+      : (current + (event.key === 'ArrowDown' ? 1 : -1) + enabled.length) % enabled.length;
+    enabled[index]?.focus();
+  });
 }
 
 document.addEventListener('DOMContentLoaded', initThemeDropdownClick);
@@ -311,7 +351,7 @@ function initLangDropdownClick() {
    *
    * 1. 開閉：手動Popoverを開閉し、表示中の配置を維持したままaria-expandedを更新します。
    * 2. 外部からの終了：window.__closeLangMenuを公開し、サイドメニューなどから閉じられるようにします。
-   * 3. ポインター操作：pointerdownで開閉し、イベント伝播による即時終了を防ぎます。
+   * 3. 開閉操作：clickで開閉し、ポインターとEnter/Spaceの両方に対応します。
    * 4. 外側のクリック：composedPath()も利用してメニュー外の操作を検出します。
    * 5. 再配置：メニュー表示中のスクロールと画面サイズ変更に追従します。
    * 6. キーボード：Escapeキーで閉じます。
@@ -321,6 +361,8 @@ function initLangDropdownClick() {
    */
   const open = () => {
     if (btn.disabled) return;
+    // pointerdownの伝播停止に依存せず、テーマメニューを閉じます。
+    window.__closeThemeMenu?.();
     // Popoverを表示してから位置を決めるまでの一瞬を隠し、
     // 最上位レイヤーの既定位置（画面左端）が描画されるのを防ぎます。
     menu.classList.add('is-positioning');
@@ -347,7 +389,8 @@ function initLangDropdownClick() {
 
   window.__closeLangMenu = close;
 
-  btn.addEventListener('pointerdown', (e) => {
+  // clickならマウス・タッチ・Enter/Spaceのすべてで同じ開閉になります。
+  btn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
     toggle();
@@ -362,6 +405,7 @@ function initLangDropdownClick() {
   };
 
   dropdown.addEventListener('click', (e) => e.stopPropagation());
+  initMenuKeyboard(btn, menu, open, close);
 
   document.addEventListener('pointerdown', (e) => {
     if (!isOpen()) return;
@@ -396,6 +440,7 @@ function initLangDropdownClick() {
       if (code && window.appI18n && typeof window.appI18n.apply === 'function') {
         window.appI18n.apply(code);
       }
+      btn.focus({ preventScroll: true });
     });
   });
 
@@ -425,6 +470,12 @@ function initLangDropdownClick() {
 function openMenu(){
   if (!hamburgerBtn || !sideMenu || !menuOverlay) return;
 
+  // ページ遷移の入口が複数あっても、表示時に現在地を同期します。
+  const activePage = document.querySelector('.page.active')?.id;
+  sideMenu.querySelectorAll('a[data-page]').forEach(link => {
+    if (link.dataset.page === activePage) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
   menuTriggerElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   sideMenu.classList.add('open');
   sideMenu.removeAttribute('inert');
@@ -546,7 +597,7 @@ document.addEventListener('keydown', (e) => {
   if (!menu && !themeMenuElement) return;
 
   const isPopoverOpen = !!menu?.matches?.(':popover-open');
-  const isLegacyOpen = !!menu && !menu.hasAttribute('hidden');
+  const isLegacyOpen = !!menu && !menu.hasAttribute('popover') && !menu.hasAttribute('hidden');
   const isOpen = isPopoverOpen || isLegacyOpen;
 
   const isThemeOpen = !!themeMenuElement?.matches?.(':popover-open');
@@ -1588,7 +1639,10 @@ if (contactForm){
       'contact.placeholder.email': 'Please input your e-mail address',
       'contact.placeholder.subject': 'Please input the subject of your request or bug report',
       'contact.placeholder.description': 'Describe your request or bug here',
-      'upload.file': 'Select a file or drag and drop it here'
+      'upload.imageHint': 'Choose an image from your device',
+      'upload.file': 'Choose image files',
+      'upload.dropHint': 'Or drag and drop them here',
+      'upload.types': 'JPEG, PNG, WebP / Up to 5 images, 5 MB each'
     },
     ja: {
       // ヘッダーとメニュー
@@ -1748,7 +1802,10 @@ if (contactForm){
       'contact.placeholder.email': 'メールアドレスを入力してください',
       'contact.placeholder.subject': '要望やバグ報告の件名を入力してください',
       'contact.placeholder.description': '要望や不具合を詳しく説明してください',
-      'upload.file': 'ファイルを選択するか、ここにドラッグ＆ドロップしてください'
+      'upload.imageHint': '端末にある画像を選びます',
+      'upload.file': '画像ファイルを選択',
+      'upload.dropHint': 'ここにドラッグ＆ドロップすることもできます',
+      'upload.types': 'JPEG・PNG・WebP / 最大5枚・各5MBまで'
     }
   };
 
@@ -1922,6 +1979,7 @@ if (contactForm){
 
       // アクセシビリティ上の状態
       item.setAttribute('aria-disabled', isCurrent ? 'true' : 'false');
+      item.setAttribute('aria-checked', String(isCurrent));
 
       // button要素では標準のdisabled属性を使用します。
       if (item.tagName === 'BUTTON') {

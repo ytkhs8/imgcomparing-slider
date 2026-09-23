@@ -93,8 +93,9 @@
             id="lang-menu-btn"
             type="button"
             aria-haspopup="menu"
+            aria-controls="lang-menu"
             aria-expanded="false"
-            class="lang-menu-btn inline-flex items-center justify-center gap-x-2 rounded-md bg-gray-700/5 px-3 py-2 text-sm font-serif font-light text-gray-900 ring-1 ring-inset ring-gray-900/10 hover:bg-gray-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/30 disabled:opacity-50"
+            class="lang-menu-btn inline-flex items-center justify-center"
           >
             <!-- Desktop / Tablet layout -->
             <i class="bi bi-globe2 lang-icon-desktop hidden sm:inline text-xl" aria-hidden="true"></i>
@@ -120,13 +121,13 @@
             popover="manual"
             role="menu"
             aria-label="Language menu"
-            class="z-4000 mt-2 w-56 origin-top-right divide-y divide-white/30 rounded-md bg-gray-300 shadow-lg outline-1 -outline-offset-1 outline-white/10 transition transition-discrete [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+            class="control-menu"
           >
             <div class="py-1">
               <button
                 type="button"
-                class="lang-item block w-full px-4 py-2 text-left text-sm text-gray-800 hover:bg-white/10 focus:bg-white/10 focus:text-white focus:outline-none"
-                role="menuitem"
+                class="lang-item"
+                role="menuitemradio"
                 data-lang="en"
               >
                 English
@@ -135,8 +136,8 @@
             <div class="py-1">
               <button
                 type="button"
-                class="lang-item block w-full px-4 py-2 text-left text-sm text-gray-800 hover:bg-white/10 focus:bg-white/10 focus:text-white focus:outline-none"
-                role="menuitem"
+                class="lang-item"
+                role="menuitemradio"
                 data-lang="ja"
               >
                 日本語
@@ -263,18 +264,22 @@
                 </div>
                 <div class="upload-area">
                     <label class="big-upload">
-                        <input type="file" id="before-img" accept="image/*" hidden disabled aria-disabled="true">
-                        <span data-i18n="upload.before">
-                            <img src="https://cdn-icons-png.flaticon.com/128/1828/1828925.png" alt="" class="upload-icon">
-                            ビフォー画像を選択
+                        <input type="file" id="before-img" class="upload-native-input" accept="image/*">
+                        <span class="upload-symbol" aria-hidden="true"><i class="bi bi-image"></i></span>
+                        <span class="upload-copy">
+                            <span class="upload-title" data-i18n="upload.before">ビフォー画像を選択</span>
+                            <span class="upload-hint" data-i18n="upload.imageHint">端末にある画像を選びます</span>
                         </span>
+                        <i class="bi bi-plus-lg upload-add" aria-hidden="true"></i>
                     </label>
                     <label class="big-upload">
-                        <input type="file" id="after-img" accept="image/*" hidden disabled aria-disabled="true">
-                        <span data-i18n="upload.after">
-                            <img src="https://cdn-icons-png.flaticon.com/128/1828/1828925.png" alt="" class="upload-icon">
-                            アフター画像を選択
+                        <input type="file" id="after-img" class="upload-native-input" accept="image/*" disabled aria-disabled="true">
+                        <span class="upload-symbol" aria-hidden="true"><i class="bi bi-image"></i></span>
+                        <span class="upload-copy">
+                            <span class="upload-title" data-i18n="upload.after">アフター画像を選択</span>
+                            <span class="upload-hint" data-i18n="upload.imageHint">端末にある画像を選びます</span>
                         </span>
+                        <i class="bi bi-plus-lg upload-add" aria-hidden="true"></i>
                     </label>
                 </div>
                 <div class="face-only-option">
@@ -714,9 +719,13 @@
 
               <label class="upload-dropzone" for="contact-upload">
                 <input id="contact-upload" class="upload-input" type="file" name="contact-upload" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="contact-upload-error" aria-invalid="false">
-                <span class="upload-dropzone-text" data-i18n="upload.file">
-                  ファイルを選択するか、ここにドラッグ＆ドロップします
+                <span class="upload-symbol" aria-hidden="true"><i class="bi bi-paperclip"></i></span>
+                <span class="upload-copy">
+                  <span class="upload-dropzone-text" data-i18n="upload.file">画像ファイルを選択</span>
+                  <span class="upload-hint" data-i18n="upload.dropHint">ここにドラッグ＆ドロップすることもできます</span>
+                  <span class="upload-formats" data-i18n="upload.types">JPEG・PNG・WebP / 最大5枚・各5MBまで</span>
                 </span>
+                <i class="bi bi-plus-lg upload-add" aria-hidden="true"></i>
               </label>
 
               <div class="upload-file-name" id="contact-upload-name" aria-live="polite"></div>
